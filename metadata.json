@@ -1,0 +1,6 @@
+{
+  "name": "Kerbal 16 — 16-Bit Orbital Space Program",
+  "description": "A 2D 16-bit SNES-style rocket builder and orbital flight simulator with real-life physics, drag-and-drop vehicle assembly, multi-altitude atmosphere and clouds, cockpit gauges, and an onboard flight computer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

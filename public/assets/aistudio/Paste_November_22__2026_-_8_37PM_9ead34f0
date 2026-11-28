@@ -1,0 +1,172 @@
+You are an expert game developer and 16-bit pixel artist. Build (and refactor my existing code into) a browser-based 2D space exploration / space-program management sandbox, written in TypeScript with HTML Canvas, in the style of a 16-bit SNES game. I've attached my existing map-view renderer (mapview file: CELESTIAL_BODIES, getBodyWorldPos, drawMapViewScene, drawMapPin). It imports ATM_HEIGHT, KERBIN_R and sampleOrbitTrajectory from './physics' and FlightState from './types'. Keep that architecture (physics.ts, types.ts, separate renderers per scene) and extend it rather than throwing it away. Return complete, working, runnable code for every file you touch, not snippets or pseudocode.
+
+=====================================================
+
+PREMISE & SCOPE =====================================================
+The game opens with a series of period-style newspaper front pages (1950s typography, halftone-style pixel art, sensational headlines). They explain that the player has just been appointed Director of the national space program of the fictional country of KEIBEIN, in the early 1950s, amid a rising rivalry between two superpowers.
+Keibein is a real-world-scale nation on Earth. Use the REAL Solar System (see section 9).
+This first build covers 1950 through 1970 only. Design every system so later eras (1970+) can be added as data without rewriting code.
+The game is a sandbox. There is no single win condition, but there are milestones, achievements, and a rival-pressure narrative.
+The currency is the Keibein crown (₭). Costs are given in thousands (₭K).
+===================================================== 2. CORE LOOP
+
+Plan (budget, research, build) -> Assemble rocket in a hangar/VAB screen -> Launch (flight scene) -> Orbit/transfer (map view) -> Encounter/landing (landing minigame cut-scene) -> Results (science, money, press) -> Year-end newspaper -> repeat.
+
+===================================================== 3. TECH TREE (SCIENCE POINTS)
+Science points are earned from: attempting objectives (even failing, at reduced reward), completing achievements (first altitude record, first suborbital flight, first orbit, first crewed flight, first spacewalk, first lunar flyby, first probe landing, first crewed landing, etc.), and experiments performed in different "situations" (high atmosphere, space low/high, landed on a body). Repeating the same objective gives diminishing returns.
+Multiple branches that let the program specialize as the country develops. At minimum: a) Propulsion & Launch Vehicles b) Crew Capsules & Life Support c) Avionics, Guidance & Communications d) Science & Probes e) Ground Infrastructure & Industry
+Each branch has tiers per era (1950s -> 1960s). Higher tiers require the previous tier plus sometimes cross-branch prerequisites. Show the tree as a pannable/zoomable node graph with locked / available / researched states, costs, and tooltips. Every part in the Section 5 catalog must be unlocked by a specific tech-tree node (and gated by its introduction year).
+Specialization: once you reach certain nodes, a branch can be "mastered" (a doctrine choice) giving permanent perks but closing off an alternative (e.g. "Cheap and Cheerful" mass-production doctrine vs "Precision Engineering" reliability doctrine).
+SPEND CHOICE: science points can be spent on EITHER (i) unlocking tech tree nodes, OR (ii) the Infrastructure track: making capital assets cheaper or better (factories, launch pads, assembly buildings, tracking stations, test stands). Examples: "Assembly Line Tooling: -10% rocket stage cost", "Reinforced Pad: allows heavier rockets", "Tracking Network: more science from far-away missions". Both spending paths draw from the same science pool, so the player has to make real trade-offs.
+MULTIPLE VARIANTS PER TECH TIER: each unlocked part comes in 2-3 variants (Budget / Standard / Premium, rules in Section 5G) with clearly different stat lines (cost, mass, thrust/Isp or capacity, reliability %, build time), visible in the hangar.
+INDIVIDUAL UPGRADES: every unlocked part/system (engines, tanks, capsules, heat shields, parachutes, guidance units, antennas, solar panels, batteries, life-support modules, etc.) has its own 3-level upgrade ladder (rules in Section 5G) bought with science and/or money. Show before/after stat comparison.
+Persist all progress (save/load via localStorage plus export/import).
+===================================================== 4. ECONOMY, BUDGET & GOVERNMENT
+The government gives an annual budget at the start of each year (the newspaper reports it). The amount depends on:
+Prestige/performance last year (successes, firsts, failures, crew deaths)
+Public opinion (a hidden-but-reported meter)
+Rival-race standing (how you compare with the two superpowers)
+Political events (recessions, elections, scandals, booms)
+Failures reduce funding; firsts and successful missions increase it; crew fatalities cause a major political shock.
+Costs: parts, assembly, launch operations, facility upkeep, contracts/payrolls. Money can go negative only through an emergency-loan mechanic with consequences.
+Optional government contracts/objectives each year (e.g. "Reach 100 km before March") that give bonus money and science.
+Show a clear finance screen: income, expenses, balance, history graph.
+===================================================== 5. KEIBEIN HARDWARE CATALOG (1950-1970)
+
+Use EXACTLY these names and stats as the starting data table (you may rebalance slightly for playability, but keep the names, eras and relative strengths). Abbreviations: SL = sea level, vac = vacuum, Isp in seconds, thrust in kN, mass in kg (dry unless noted), cost in ₭K, Rel = base reliability % for the Standard variant. "Inspired by" is for the lore blurb only and must NOT appear as a real name in the UI.
+
+--- 5A. ENGINES --- ID Name Inspired by Thrust SL/vac Isp SL/vac Mass Rel Cost Year Notes E01 Wren-A V-2 250 / 270 203 / 239 1,000 72 60 1950 Alcohol/LOX, pump-fed, gritty first engine E02 Harrier Redstone 350 / 380 220 / 253 700 80 85 1953 Reliable stretched Wren, man-ratable by 1959 E03 Kestrel Vanguard 1st stg 135 / 150 215 / 245 650 78 55 1955 Light, cheap, small-satellite launcher E04 Finch SRM Altair-type solid 0 / 25 0 / 255 75 85 15 1956 Solid kick stage, cannot be shut down E05 Gannet-4 Cluster R-7 (4 chambers) 780 / 1,000 252 / 310 1,200 90 150 1957 Four-chamber kerolox block, core + strap-on use E06 Osprey Booster Pair Atlas booster 1,500 / 1,670 258 / 292 3,000 86 210 1958 Dropped mid-flight (stage-and-a-half) E07 Osprey Sustainer Atlas sustainer 270 / 365 220 / 316 480 88 70 1958 Keeps burning after booster pair drops E08 Lamprey-H Centaur (RL-10) 0 / 66 0 / 444 140 84 120 1960 First hydrolox upper-stage engine, fragile, powerful E09 Bastion-1 Titan LR87 1,900 / 2,100 258 / 296 1,800 87 190 1960 Hypergolic, storable, engine-start reliable E10 Bastion-2 Titan LR91 0 / 445 0 / 316 550 89 105 1960 Hypergolic upper-stage engine E11 Sparrow-Lift Block Soyuz 2nd stage 0 / 300 0 / 320 470 91 95 1962 Four-nozzle vernier-style upper block E12 Titan Hammer F Saturn F-1 6,770 / 7,780 263 / 304 8,400 81 650 1965 Single huge kerolox engine, combustion instability risk E13 Zephyr-J Saturn J-2 0 / 1,030 0 / 421 1,600 85 430 1965 Restartable hydrolox, big upper stages E14 Hive-NK Cluster N1 NK-15 x30 45,300 / 50,800 331 / 331 (30 eng) 58 520 1966 Ultra-high engine count, low per-engine reliability, cheap E15 Cricket Descent LM descent 0 / 45 (throttle 10-100%) 0 / 311 180 92 240 1967 Throttleable hypergolic landing engine E16 Cricket Ascent LM ascent 0 / 16 0 / 311 85 93 120 1967 Single-shot, must work, no backup E17 Meridian SPS Apollo SPS 0 / 91 0 / 314 300 94 210 1966 Service-module engine, multiple restarts E18 Vernier RCS Quad Generic RCS 0 / 0.45 each 0 / 270 12 95 18 1953 Fine attitude control, burns monopropellant ORIGINAL KEIBEIN ENGINES: E90 Heron Aerospike (original) 1,100 / 1,250 285 / 330 2,100 74 380 1963 Linear aerospike: altitude-compensating, best average Isp, tricky cooling, cheap to upgrade E91 Tidewater Pulse (original) 0 / 140 0 / 360 900 70 310 1964 Pulsed-ignition cycle, huge efficiency, tiny thrust jitter, great for probes E92 Lantern NTR (original NERVA-like) 0 / 335 0 / 825 3,900 66 900 1968 Nuclear thermal upper stage, radiation hazard for crew within 50 m, huge delta-v E93 Ion Lark (original) 0 / 0.0005 0 / 3,000 35 82 200 1969 Electric probe thruster, needs solar power, years-long burns, ideal for far planets
+
+--- 5B. PROPELLANT TANKS (all Standard variant) --- ID Name Wet/Dry mass (kg) Propellant Cost Year T01 Wren Tank S 4,300 / 450 Alcohol/LOX 20 1950 T02 Harrier Tank M 24,000 / 1,600 Alcohol/LOX 60 1953 T03 Gannet Core Tank 95,000 / 6,500 Kerolox 140 1957 T04 Gannet Strap-On 40,000 / 2,800 Kerolox 70 1957 T05 Osprey Balloon 110,000 / 5,300 Kerolox (pressure-stabilised thin skin) 130 1958 T06 Bastion Tank 118,000 / 4,300 Hypergolic 135 1960 T07 Lamprey Hydro 18,000 / 2,000 Hydrolox 110 1960 T08 Colossus Stage 1 2,150,000 / 135,000 Kerolox 800 1965 T09 Colossus Stage 2 480,000 / 36,000 Hydrolox 520 1965 T10 Zephyr Stage 3 120,000 / 13,000 Hydrolox 260 1965 T11 Leviathan Stack 2,300,000 / 190,000 Kerolox (cluster-fed) 650 1966 T12 Pebble Tank (original, 1/8 scale modular, stackable x8) 6,000 / 450 Kerolox 18 1962 Each tank has 3 livery variants: Budget (bare metal, thinner walls, lighter, more failure-prone), Standard (painted), Premium (extra insulation/baffles, heavier, safer).
+
+--- 5C. COMPLETE LAUNCH VEHICLES (prebuilt "heritage" designs; player may also build custom) --- ID Name Inspired by Liftoff mass LEO payload Cost Rel Year L01 Swift-1 Sounding V-2 sounding 12,500 kg 25 kg @150 km sub 180 75 1950 L02 Harrier-S Suborbital Mercury-Redstone 29,000 kg 1,400 kg sub 400 84 1958 L03 Tern Launcher Vanguard 10,000 kg 30 kg LEO 520 62 1956 L04 Gannet Booster R-7 / Sputnik 267,000 kg 1,500 kg LEO 900 88 1957 L05 Osprey Heavy Atlas D 120,000 kg 1,360 kg LEO 1,100 85 1959 L06 Bastion II Titan II / Gemini 150,000 kg 3,600 kg LEO 1,400 90 1962 L07 Sparrow-Lift Soyuz 310,000 kg 6,800 kg LEO 1,300 93 1963 L08 Tempest-B Saturn IB 590,000 kg 21,000 kg LEO 2,600 89 1966 L09 Colossus V Saturn V 2,970,000 kg 140,000 kg LEO / 48,600 kg TLI 7,200 92 1967 L10 Leviathan-30 N1 2,750,000 kg 95,000 kg LEO / 23,500 kg TLI 5,400 58 1968 ORIGINAL KEIBEIN VEHICLES: L90 Hive Family (Pebble-2/4/8/16) Modular clustered cores built from identical cheap Pebble stages. Scales payload with core count, mass-production discount stacks per core built. 2 t to 40 t LEO. Cost ₭220K per core, Rel 80 each. 1962. L91 Gale Spaceplane Stage Winged reusable orbital-class second stage launched on L06/L07. Lands on a runway: recovers 70% of its cost, needs heat tiles, new landing minigame variant. 1966. L92 Lantern Tug NTR upper stage on Colossus V: moves 30 t to Mars/Venus transfer. 1969. L93 Skyhook Air-Launch Rocket released from a carrier aircraft: +1.2 km/s head start, tiny payloads (100 kg), great for cheap small satellites. 1961. L94 Doctrine Line "Sturdy" National-doctrine family of conservative, over-engineered boosters (+8 Rel, +25% cost); the "Precision Engineering" doctrine unlocks it. "Cheap and Cheerful" doctrine unlocks Hive discounts instead.
+
+--- 5D. CREW CAPSULES, MODULES & LANDERS --- ID Name Inspired by Crew Mass (kg) Life support days Rel Cost Year Notes C01 Pioneer Pod Animal capsule 0 (animal) 450 3 85 60 1951 First animals; recoverable by parachute C02 Lark-1 Mercury suborbital 1 1,400 1 86 260 1958 Escape tower, manual pitch/roll C03 Lark-2 Vostok/Mercury 1 1,300 2 90 340 1959 Orbital, retrorocket, ablative shield C04 Twin Lark Gemini 2 3,800 14 91 600 1962 Rendezvous, docking port, EVA hatch, fuel cells C05 Dawnstar Voskhod 3 5,300 2 84 480 1961 Cheap multi-crew, no ejection seats on pad C06 Sparrow Orbital Soyuz 3 6,600 30 92 700 1963 Orbital module + descent module + service module C07 Meridian CM Apollo CM 3 5,800 14 93 850 1966 Lunar-return heat shield, high-speed reentry C08 Meridian SM Apollo SM - 24,500 (with propellant) - 94 600 1966 Houses E17 SPS, fuel cells, oxygen/hydrogen tanks C09 Cricket Lander Apollo LM 2 15,000 3 (surface stay) 92 1,200 1967 Landing legs, descent + ascent stages C10 Hopper One-Man Lander Soviet LK 1 5,500 1 85 750 1967 Smaller, lighter, riskier lunar lander C11 Docking Collar Generic - 180 - 95 40 1962 Required for rendezvous missions C12 Escape Tower LES - 700 - 88 55 1958 Auto-fires on abort, increases crew-survival chance ORIGINAL: C90 Kite Glider-Capsule (original) 2 4,200 7 80 650 1964 Lifting-body reentry, 3 g peak, lands on runway, great precision, fragile C91 Beacon Hab (original) 3 9,000 60 88 900 1968 Small orbital station module, accepts Dawnstar/Sparrow, enables long-duration science
+
+--- 5E. PROBES, SATELLITES & SCIENCE --- ID Name Inspired by Mass (kg) Role Rel Cost Year P01 Tern-1 Sputnik/Explorer 85 First satellite, beeps, radio only 82 120 1956 P02 Tern-3 Explorer Explorer-1 14 Radiation belt science 86 150 1957 P03 Scout Impactor Ranger 360 Lunar impact with camera 72 400 1961 P04 Lantern Softlander Surveyor 1,000 First lunar soft landing, shock-absorbing legs, camera 78 900 1965 P05 Wayfarer Flyby Mariner 200 Venus/Mars flyby, solar panels, 8-month cruise 80 800 1962 P06 Plunge Probe Venera 1,100 Venus atmospheric entry, 90-bar pressure survival 74 1,100 1966 P07 Weather Eye TIROS-type 120 Earth orbit weather/science satellite 90 250 1960 P08 Relay Star Telstar/Syncom 80 Comms satellite: increases income AND tracking range 92 420 1962 P09 Surveyor Orbiter Lunar Orbiter 390 Maps the Moon, reveals safe landing sites (makes crewed landings safer) 85 650 1966 P10 Drifter Deep-Space Pioneer 10-type 260 Long-lifetime Jupiter flyby probe 70 1,400 1969 ORIGINAL: P90 Lamp Sentinel (original) 190 Solar observatory, gives bonus science on repeat visits 88 520 1964 P91 Stone Skipper (original) 500 Atmospheric skimmer that samples planetary atmospheres in a single pass 72 980 1968
+
+--- 5F. SUPPORT PARTS --- Heat shields: Ablative Cork (Rel 85, 1951), Phenolic Ablator (Rel 91, 1959), Apollo-class Avcoat (Rel 94, 1966), Ceramic Tile (original, reusable on Gale/Kite, Rel 82, 1966). Parachutes: Drogue + Main Triple (Rel 87, 1953), Ringsail (Rel 93, 1960), Parawing steerable (original, Rel 80, 1964). Guidance: Gyro Autopilot "Pilot-1" (pitch program, 1951), Analog Guidance "Compass" (inertial, 1957), Digital Guidance "Atlas Brain" (1962), Rendezvous Computer "Cutter" (1963), Apollo-style Navigation Computer "Compass-D" (1966). Power: Zinc battery (1951), Silver-zinc (1957), Solar Panel Array (1958), Fuel Cell (1962), RTG (1969, original: provides power at Jupiter). Comms: Beacon Transmitter, Dish Antenna S, Dish Antenna L, High-gain Deep-Space dish (1965). Life support modules: Canned Rations + Chemical O2 (1958), Freeze-Dried + Water Bottles + LiOH scrubbers (1962), Closed-Loop Water Recycling (1966), Regenerative Oxygen Loop "Greenhouse-1" (original, 1969).
+
+--- 5G. VARIANT & UPGRADE RULES (apply to every part above) --- Variants for every engine, tank, capsule, probe and guidance unit:
+
+BUDGET: cost x0.70, mass x1.10, performance x0.95, Rel -10 pts, build time x0.8
+STANDARD: baseline values above
+PREMIUM / MAN-RATED: cost x1.50, mass x0.95, performance x1.03, Rel +6 pts (cap 99), build time x1.3, required for crew missions in the "Precision Engineering" doctrine Upgrade ladder (3 levels per part, each costs science + money, sprite changes visibly):
+Lv1: +4% performance, -3% mass. Cost: 20 science, 10% of part cost.
+Lv2: +8% performance total, -6% mass total, +3 Rel. Cost: 45 science, 25% of part cost.
+Lv3: +12% performance total, -10% mass total, +6 Rel, unlocks a special perk (e.g. engine relight, heat tolerance +15%). Cost: 90 science, 50% of part cost. Flight heritage: each successful flight of a part adds +0.5 Rel (cap +8). Each failure causes a temporary -4 Rel until "failure investigation" completes (costs time and money, awards science). Lore: every part has a 1-2 sentence in-universe blurb written in the voice of Keibein engineers, hinting at the real inspiration without naming it.
+===================================================== 6. YEARLY NEWSPAPER
+At the end of every in-game year, show a full-screen newspaper page (16-bit pixel art style, animated slide-in, readable headlines) summarizing:
+Your missions and their outcomes (successes, failures, records)
+The rival superpowers' headline events (generated/scripted, historically inspired)
+Budget change and reasons from the government
+New technology breakthroughs / newly available parts (use the Section 5 catalog names)
+Important notifications (upcoming contract deadlines, public opinion shifts, crew news, political events)
+Headlines should be procedurally assembled from templates but with real variety, and special hand-written front pages for major firsts (first satellite, first orbit, first crewed flight, first lunar landing, a fatal accident, etc.).
+Archive screen to re-read past newspapers.
+===================================================== 7. LANDING MINIGAME / CAMERA CUT
+
+When the player commits to descend toward a body (Moon in this build, and probes to planets like Mars/Venus), cut from the map view to a dedicated side-view landing scene:
+
+Procedurally generated terrain per body (craters/rocks for Moon, dunes for Mars, thick atmosphere with drag for Venus), with a flat safe landing zone. Lunar mapping (P09 Surveyor Orbiter) makes safe zones larger/easier to find.
+Player controls: main throttle, attitude rotation, RCS, fuel gauge, altitude/vertical-speed/horizontal-speed readouts, warning lights, and a limited fuel/time budget.
+Gravity, atmosphere/drag, and heat should match the body.
+Outcomes: perfect landing, hard landing (damage, reduced science), crash (loss of mission, possible crew loss), or abort. Part reliability and upgrade stats should affect the outcome.
+Landing gives science, achievements, and a short celebratory sprite animation (flag, footprints, probe antenna deploying).
+Provide an "auto-land" option available only with sufficiently advanced guidance tech, but with lower science reward.
+Include a runway-landing variant for the Gale Spaceplane Stage and Kite Glider-Capsule.
+===================================================== 8. LIFE SUPPORT (FOOD, WATER, OXYGEN) - UPGRADE THIS SYSTEM
+Model Food, Water, and Oxygen as separate resources per crew member, with realistic-ish consumption rates scaled for game time, plus CO2 scrubbing and power as dependencies for the oxygen system.
+IMPORTANT: Food, water, and oxygen must NOT be consumed during the launch/ascent phase ("blasting off"). Gate consumption on a mission-phase flag (e.g. phase === 'PRELAUNCH' | 'ASCENT' => no drain). Drain starts only after the ascent phase ends (engine cutoff on reaching a safe/stable coasting state or leaving the atmosphere, whichever your phase machine defines). Also pause consumption while the player is in time-warp-free menus, in the hangar, or in the newspaper screens.
+Upgrade tiers for life-support modules (canned rations -> freeze-dried food, bottled water -> recycling, pure oxygen tanks -> mixed-gas + scrubbers -> early regenerative systems; see Section 5F). Each tier changes capacity, mass, cost, and reliability.
+Display clear HUD gauges with warnings at 50% / 25% / 10% and consequences at 0% (crew degradation, mission failure, death).
+Unmanned probes skip crew life support but have battery/power resources instead.
+===================================================== 9. ACCURATE SOLAR SYSTEM
+
+Replace my fictional Kerbol system with the REAL Solar System, using accurate real values:
+
+Sun, Mercury, Venus, Earth, Moon, Mars (with Phobos & Deimos optional), Jupiter (with the four Galilean moons), Saturn, Uranus, Neptune. Pluto optional for the era.
+Use real radii, masses, surface gravity, atmosphere heights/densities, orbital semi-major axes, eccentricities, orbital periods, and real inclinations where practical (2D top-down map is OK, but use correct distances and periods). Earth radius = 6,371 km, Moon distance = ~384,400 km, Earth-Sun = 1 AU (~149.6 million km), etc. Store the data in a clear data table with units in the comments.
+Replace the existing "KERBIN" / "MUN" / "KERBOL" references and constants (KERBIN_R, 'kerbin' ids) with Earth/Moon/Sun equivalents. Keep the code structure so it still compiles.
+Because real scale spans ~9 orders of magnitude, use a smooth logarithmic/multi-level zoom system with focus modes (ship / Earth / Moon / Sun-system), snap-to-body camera, minimum on-screen pixel sizes for tiny bodies (as in my minPx logic), orbit rings that fade in/out by zoom level, and distance/scale readouts on screen (a scale bar in km/AU). Keep the "wide system view vs close orbital view" workflow.
+Planets move along their real orbits over mission time; transfer windows (Hohmann-style) to Moon, Venus, and Mars should matter, and the map view should show phase angle and transfer trajectories (patched-conic style approximation is fine).
+Add a simple, fair time-warp system for long coasts (with auto-stop on encounters and warnings).
+===================================================== 10. ART: BETTER 16-BIT SNES-STYLE SPRITES AND MODELS
+
+Create significantly better 16-bit SNES-style pixel art for every rocket, stage, engine, capsule, lander, probe, satellite, launch tower/pad, factory/building, and UI icon in the Section 5 catalog:
+
+Limited palettes (max ~16 colors per sprite, shared palette ramps per era), consistent light source (top-left), 1-pixel dark outlines, dithering for shading, subtle highlights, and metallic/rivet/panel-line details.
+Draw them procedurally on canvas or as embedded pixel-data arrays/spritesheets (no external image dependencies), with an integer-scaled, crisp, nearest-neighbor rendering path (imageSmoothingEnabled = false).
+Each rocket must be assembled from modular stage/part sprites (engine bells, tanks with different liveries per variant, interstages, fairings, escape towers, capsules, fins) so the hangar view shows what the player actually built, and the flight view shows the same sprites with staging animations, engine flames with palette-cycled animation, smoke trails, and separation effects.
+Per-era visual styles: early rockets look like gritty V-2/Redstone-inspired silhouettes in muted colors; 1960s rockets are sleeker, with checker patterns, stripes, and national-insignia livery for Keibein.
+Make Keibein's identity visible: a distinctive roundel/flag and color scheme across all hardware.
+Budget / Standard / Premium variants have distinct liveries (bare metal / painted / insulated with trim). Upgrade levels visually change the part (extra panels, colored bands, improved nozzle sprite).
+Original designs (Heron Aerospike, Lantern NTR, Hive Family, Gale Spaceplane, Kite Glider-Capsule, Beacon Hab, etc.) should look unmistakably distinct from the historical-inspired ones.
+Re-do the map-view planets in the same style: nicer pixel-art spheres with dithered terminator shading, planet-specific details (Earth continents/clouds, Mars polar caps, Jupiter bands, Saturn rings, lunar craters), and a proper sun with a stepped pixel corona.
+===================================================== 11. FIX THE ATMOSPHERE "WAVY THING"
+
+There is a visual glitch where the atmosphere layer looks wavy/jittery/wobbling. Find and fix it:
+
+In the attached map renderer, the Sun's corona radius is modulated by Math.sin(frame * 0.08) * 2, and the planet/atmosphere halos are drawn as flat alpha circles with the radius recomputed per frame from floating-point screen positions. Remove the radius wobble (or replace it with a deliberate, very subtle palette-step pulse), round all screen coordinates/radii to integers to stop sub-pixel shimmer, and render the atmosphere as 3-4 discrete banded rings (SNES-style stepped gradient) rather than one flat translucent disc.
+Also inspect the flight-view/sky renderer for the same problem: any sine-based offsets, sub-pixel scrolling, per-frame random jitter, or interpolated gradients that cause a wavy look. Atmosphere color/density should change smoothly and monotonically with altitude (blue -> purple -> black), with no oscillation, and should be tied to the real density curve for Earth (scale height ~8.5 km, fading to space by ~100 km).
+Make sure the atmosphere visuals stay stable under zoom changes, time warp and window resizing (use a fixed internal low-resolution canvas, e.g. 480x270 or 512x288, scaled up with integer scaling).
+===================================================== 12. FLIGHT, PHYSICS & RELIABILITY
+Keep and extend my physics (Keplerian orbit sampling, apoapsis/periapsis pins, impact markers, trajectory arrows). Add: staging, mass flow, Isp vs altitude (use the SL/vac values in Section 5A), aerodynamic drag and max-Q, heating on reentry (heat shield matters), gravity turn guidance hints, and fuel/battery/power constraints.
+Reliability model: each part has a failure probability that depends on its variant (Budget vs Premium), upgrades, and number of prior successful flights (flight-heritage bonus, Section 5G). Failures should be dramatic but fair: engine out, stage separation failure, guidance drift, parachute failure, combustion instability (Titan Hammer F), engine-count cascade failures (Hive-NK Cluster), etc. Show a post-flight failure analysis that gives some science.
+Mission control UI: HUD with altitude, speed, apoapsis/periapsis, fuel, throttle, G-force, heat, staging button, abort button, life-support gauges, and flight-phase indicator.
+===================================================== 13. UI / UX
+Cohesive 16-bit SNES UI: pixel fonts, bordered window panels, menu cursor, button sound feedback, chiptune-style audio (WebAudio-generated beeps/jingles and simple music loops for menu, launch, orbit, landing, newspaper).
+Screens: Title, Newspaper intro, Program HQ (hub with budget/news/contracts), Research (tech tree + infrastructure), Hangar (rocket builder with variants and upgrades), Launch Pad, Flight, Map View, Landing, Results, Year-End Newspaper, Finance, Achievements, Archive, Settings, Save/Load.
+Tutorial/first-mission hints so a new player can launch a first sounding rocket (Swift-1) within a few minutes.
+===================================================== 14. THE FLIGHT COMPUTER: BEGINNER-FRIENDLY, PRO-DEEP
+
+Redesign the "computer" (guidance, navigation and autopilot system) as a unified Keibein Flight Computer. It must be easy for a first-time player, but deep enough that an expert has real mastery to chase. Build it with THREE ASSIST LEVELS the player can switch at any time (and which also unlock with era/tech):
+
+ASSIST LEVEL 1, "CADET" (default for new players):
+
+A persistent "What should I do now?" advisor bar: plain-language steps ("Press Space to launch", "Tilt east at 1,000 m", "Burn prograde until your high point reaches 200 km", "Circularize now").
+A one-button "Fly it for me" ascent autopilot that performs the gravity turn, staging and circularization, with lower science rewards (e.g. -25%).
+Color-coded HUD: green = good, yellow = watch, red = act now. Big icons, minimal numbers.
+Auto-staging, auto-parachutes, auto-landing gear, auto-warp-stop at important events.
+"Safe mode" warnings before a mistake (e.g. "You will hit the atmosphere. Raise your low point.").
+Tooltips on every gauge and a glossary screen (apoapsis, periapsis, delta-v, TWR, Isp, etc.) written in friendly language.
+Mission planner wizard: choose a destination ("Orbit", "Moon flyby", "Moon landing", "Venus probe") and it suggests a rocket, a launch window and a checklist.
+
+ASSIST LEVEL 2, "OPERATOR":
+
+Manual flight with optional hold modes: attitude hold, prograde/retrograde/normal/radial lock, orbit-circularize assist, hover assist for landing.
+Maneuver node tool: drag handles on the map to create burns; show delta-v required, burn time, and a predicted post-burn orbit line. Transfer-window planner with phase angle, "next window in X days", and porkchop-style chart for Moon, Venus, Mars.
+Delta-v and TWR per stage panel, with simple warnings when the rocket cannot reach the target.
+Reduced auto-help: autopilot available but costs a flight-computer reliability roll (era-gated).
+
+ASSIST LEVEL 3, "FLIGHT DIRECTOR" (pro):
+
+Full manual control with raw telemetry: ground track, dynamic pressure (q), flight-path angle, specific orbital energy, eccentricity vector, true anomaly, Pe/Ap time, relative velocity to targets, closing rate, relative inclination.
+Programmable autopilot with a small scripting language (BASIC-like or a simple "when/then" block editor): e.g. "WHEN altitude > 10000 THEN pitch = 80 - 0.01*(alt-10000)". Scripts can be saved, shared as text and imported, and are run in a sandbox with execution limits.
+Editable ascent profile curve (pitch vs altitude/time) with live preview of estimated delta-v losses to drag and gravity.
+Multi-node maneuver planning with Lambert-solver intercepts, mid-course corrections, patched-conic encounter previews, and aerobraking/aerocapture planners.
+Docking assistant tools (relative position/velocity display, RCS translation) and precision landing tools (target selection, suicide-burn timing, throttle curves).
+Flight data recorder + replay with graphs of altitude, velocity, acceleration, Isp, fuel, and heat. A "post-flight analysis" screen compares against the player's best run.
+Optional "hard mode" toggles: realistic engine ignition failures, manual fuel balancing, no pause during burns, limited computer memory (era-specific).
+
+ERA-GATED HARDWARE (ties into the tech tree "Avionics, Guidance & Communications" branch and the Section 5F guidance parts):
+
+1950s: Timer/gyro programmer only ("Pilot-1": pre-set pitch program, no live control from the ground).
+Early 1960s: Analog Guidance + radio command (Cadet + Operator features, limited autopilot).
+Late 1960s: Digital navigation computer "Compass-D" (full Level 3 tools, rendezvous computer "Cutter", autopilot scripting). Memory and speed upgrades bought with science increase script size and the number of maneuver nodes.
+Computer parts have reliability and upgrade ladders like all others; a computer failure drops the player into manual and shows a dramatic recovery sequence.
+
+QUALITY OF LIFE & ACCESSIBILITY:
+
+Interactive tutorial missions that teach each assist level in turn (first sounding rocket -> first orbit -> first transfer -> first landing).
+Per-feature toggles, so players can mix and match (e.g. Cadet advisor + manual flight).
+Adjustable difficulty presets (Story, Standard, Director) that scale budget generosity, failure rates and computer assistance.
+Keyboard + mouse + gamepad support; every HUD element has a hotkey; UI scale and colorblind-safe palette options.
+A "Why did this fail?" button on the post-flight screen that explains the cause in plain language (beginners) with raw data (pros).
+===================================================== 15. DELIVERABLES & HOW TO ANSWER
+First give a short architecture overview (file list, data models for parts/variants/tech nodes/budget/newspapers/flight computer, scene state machine).
+Then output complete code, file by file, in order of dependency. Never omit sections with "...rest of code here".
+Include the data tables in full as typed data files: the Section 5 hardware catalog (engines, tanks, launch vehicles, capsules, probes, support parts), tech tree nodes (each mapped to the part IDs it unlocks), planet constants, and newspaper templates.
+Clearly mark what you changed from my attached file and why (especially the real-solar-system conversion and the atmosphere fix).
+If the response would be too long, split into numbered parts and continue when I say "continue", but keep each part fully runnable. Suggested build order: (1) real solar system + atmosphere fix, (2) data tables + sprites, (3) tech tree + economy, (4) newspapers, (5) flight physics + flight computer, (6) landing minigame + life support.
+Finish with a short list of known limitations and suggested next steps for the post-1970 expansion.

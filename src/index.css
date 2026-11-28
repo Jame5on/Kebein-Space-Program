@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mac-desktop: #a89f8d;
+    --mac-desktop-alt: #b4ab98;
+    --mac-window: #cfc6b2;
+    --mac-window-alt: #c3b9a4;
+    --mac-paper: #dcd4c2;
+    --mac-keycap: #ddd6c4;
+    --mac-ink: #1a1713;
+    --mac-ink-muted: #4a4338;
+    --mac-border: #1f1c17;
+    --mac-bevel-light: #e2dac9;
+    --mac-bevel-dark: #998f7b;
+    --status-good: #1b5628;
+    --status-warn: #7a4a06;
+    --status-bad: #8c1e1a;
+  }
+
+  .cb-palette {
+    --status-good: #0d4f78;
+    --status-warn: #6e4e00;
+    --status-bad: #993800;
+  }
+
+  html, body, #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--mac-desktop);
+    font-family: "IBM Plex Sans", "Geneva", "Helvetica Neue", Arial, sans-serif;
+    color: var(--mac-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* Readable Retro 1984 Macintosh Typography (Chicago / Geneva / Monaco spirit) */
+.font-pixel {
+  font-family: "Chakra Petch", "IBM Plex Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.font-retro {
+  font-family: "IBM Plex Sans", "Helvetica Neue", sans-serif;
+  font-weight: 500;
+}
+
+.font-telemetry {
+  font-family: "IBM Plex Mono", "Monaco", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-news {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 1984 Macintosh 128K Putty-Beige Dithered Desktop Pattern */
+.mac-desktop {
+  background-color: #a89f8d;
+  background-image:
+    linear-gradient(45deg, #b4ab98 25%, transparent 25%),
+    linear-gradient(-45deg, #b4ab98 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #b4ab98 75%),
+    linear-gradient(-45deg, transparent 75%, #b4ab98 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+}
+
+/* Classic 1984 Macintosh Pinstripe Title-Bar in Warm Hardware Beige */
+.mac-pinstripe {
+  background-color: #dad2bf;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #1f1c17 0px,
+    #1f1c17 1px,
+    #dad2bf 1px,
+    #dad2bf 3px
+  );
+}
+
+/* 1984 Macintosh 128K Molded Putty-Beige Window Panel with Crisp Shadow */
+.snes-panel {
+  position: relative;
+  background-color: #cfc6b2;
+  color: #1a1713;
+  border: 2px solid #1f1c17;
+  box-shadow:
+    inset 1px 1px 0 0 #e2dac9,
+    inset -1px -1px 0 0 #9b917d,
+    2px 2px 0 0 #1f1c17;
+}
+
+/* 1984 Macintosh Double-Bordered Modal / Featured Dialog in Warm Parchment Beige */
+.snes-panel-gold {
+  position: relative;
+  background-color: #dad2bf;
+  color: #1a1713;
+  border: 2px solid #1f1c17;
+  box-shadow:
+    inset 0 0 0 2px #e5decc,
+    inset 0 0 0 3px #1f1c17,
+    3px 3px 0 0 #1f1c17;
+}
+
+/* Soft Warm Parchment Recessed Document / Telemetry Well (No Harsh White Glare) */
+.snes-inset {
+  background-color: #dcd4c2;
+  color: #1a1713;
+  border: 1.5px solid #1f1c17;
+  box-shadow:
+    inset 1px 1px 0 0 #a89e8a,
+    inset -1px -1px 0 0 #e6dfce;
+}
+
+/* 1984 Macintosh Shaded Putty Utility / Flight Computer Panel */
+.snes-crt {
+  background-color: #c5bba6;
+  color: #1a1713;
+  border: 2px solid #1f1c17;
+  box-shadow:
+    inset 1px 1px 0 0 #dcd4c2,
+    inset -1px -1px 0 0 #948a76,
+    2px 2px 0 0 #1f1c17;
+}
+
+/* 1984 Macintosh Warm Beige Top Menu Bar */
+.snes-header-bar {
+  background-color: #dad2bf;
+  color: #1a1713;
+  border-bottom: 2px solid #1f1c17;
+  box-shadow: 0 1px 0 0 #8f8572;
+}
+
+@layer components {
+  /* Tactile 1984 Macintosh Beige Keycap Push Button */
+  .snes-btn {
+    background-color: #ddd6c4;
+    color: #1a1713;
+    border: 1.5px solid #1f1c17;
+    border-radius: 5px;
+    box-shadow:
+      inset 1px 1px 0 0 #ebe4d4,
+      inset -1px -1px 0 0 #a89e8a,
+      1px 1px 0 0 #1f1c17;
+    transition: background-color 80ms ease, color 80ms ease, transform 60ms ease;
+  }
+
+  .snes-btn:hover:not(:disabled) {
+    background-color: #c7beaa;
+    color: #1a1713;
+  }
+
+  .snes-btn:active:not(:disabled) {
+    background-color: #231f1a !important;
+    color: #ebe4d3 !important;
+    box-shadow: none;
+    transform: translate(1px, 1px);
+  }
+
+  .snes-btn:disabled {
+    background-color: #c2b8a4;
+    color: #6b6355;
+    border-color: #6b6355;
+    box-shadow: none;
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+
+  /* 1984 Macintosh Dark Inverted Selected Keycap */
+  .snes-btn-active {
+    background-color: #231f1a;
+    color: #ebe4d3 !important;
+    border: 1.5px solid #1f1c17;
+    border-radius: 5px;
+    box-shadow: inset 1px 1px 0 0 #474036;
+  }
+
+  .snes-btn-active:hover:not(:disabled) {
+    background-color: #363029;
+    color: #ebe4d3 !important;
+  }
+
+  /* 1984 Macintosh Default Action Button (Iconic Double-Ring Outline in Warm Beige) */
+  .snes-btn-gold {
+    background-color: #e1d9c7;
+    color: #1a1713 !important;
+    border: 2px solid #1f1c17;
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 1px #ebe4d4,
+      0 0 0 1.5px #dad2bf,
+      0 0 0 3.5px #1f1c17;
+  }
+
+  .snes-btn-gold:hover:not(:disabled) {
+    background-color: #231f1a;
+    color: #ebe4d3 !important;
+    box-shadow:
+      0 0 0 1.5px #dad2bf,
+      0 0 0 3.5px #1f1c17;
+  }
+
+  /* 1984 Macintosh High-Priority Primary Keycap (Dark Charcoal + Warm Cream Ring) */
+  .snes-btn-green {
+    background-color: #26221c;
+    color: #efe8d8 !important;
+    border: 2px solid #1f1c17;
+    border-radius: 6px;
+    box-shadow:
+      inset 1px 1px 0 0 #4f483d,
+      0 0 0 1.5px #cfc6b2,
+      0 0 0 3.5px #1f1c17;
+  }
+
+  .snes-btn-green:hover:not(:disabled) {
+    background-color: #3b352d;
+    color: #efe8d8 !important;
+  }
+
+  /* 1984 Macintosh Alert / Caution Keycap */
+  .snes-btn-danger {
+    background-color: #dfc5be;
+    color: #7d1a16 !important;
+    border: 2px solid #7d1a16;
+    border-radius: 5px;
+    box-shadow: 1px 1px 0 0 #1f1c17;
+  }
+
+  .snes-btn-danger:hover:not(:disabled) {
+    background-color: #7d1a16;
+    color: #efe8d8 !important;
+  }
+}
+
+/* Crisp warm-beige pulse for available tech cards */
+@keyframes techMacPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #e2dac9, 0 0 0 4px #1f1c17, 3px 3px 0 2px rgba(31, 28, 23, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #bfb59f, 0 0 0 4px #1f1c17, 3px 3px 0 2px rgba(31, 28, 23, 0.52);
+  }
+}
+
+.tech-card-available {
+  animation: techMacPulse 2.1s ease-in-out infinite;
+}
+
+/* 1950s halftone newspaper styling (preserved intact) */
+.newsprint-page {
+  background-color: #e8dec5;
+  color: #1a1612;
+  background-image:
+    radial-gradient(rgba(26, 22, 18, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #efe6d0 0%, #e4d8bb 100%);
+  background-size: 4px 4px, 100% 100%;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px #1a1612,
+    inset 0 0 0 6px #e8dec5,
+    inset 0 0 0 7px #1a1612;
+}
+
+@keyframes newsSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.95) rotate(-1.2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-news-in {
+  animation: newsSlideIn 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Classic 1984 Macintosh Warm Beige Scrollbars */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background-color: #c3b9a4;
+  background-image:
+    linear-gradient(45deg, #b3a892 25%, transparent 25%),
+    linear-gradient(-45deg, #b3a892 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #b3a892 75%),
+    linear-gradient(-45deg, transparent 75%, #b3a892 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+  border-left: 1px solid #1f1c17;
+}
+::-webkit-scrollbar-thumb {
+  background: #ddd6c4;
+  border: 1.5px solid #1f1c17;
+  box-shadow: inset -1px -1px 0 0 #a89e8a;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cfc6b2;
+}
